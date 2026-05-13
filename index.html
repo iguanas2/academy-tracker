@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracker de Academia</title>
+    <style>
+        :root {
+            --bg: #0f1220;
+            --card: #171b2f;
+            --card-soft: #1d2240;
+            --text: #eef1ff;
+            --muted: #b4bddf;
+            --accent: #7b8cff;
+            --accent-2: #4be1ba;
+            --danger: #ff7b8a;
+            --border: #303759;
+            --today: #ffd86b;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            color: var(--text);
+            background-image:
+                linear-gradient(rgba(8, 10, 20, 0.62), rgba(8, 10, 20, 0.62)),
+                url("paper.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-color: var(--bg);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .members-bar {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 180px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            outline: none;
+        }
+
+        button {
+            border: 1px solid transparent;
+            background: var(--accent);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            filter: brightness(1.06);
+        }
+
+        button.secondary {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .tabs {
+            margin-top: 16px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .scoreboard {
+            margin-top: 12px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .scoreboard-actions {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .scoreboard-actions .muted {
+            font-size: 0.9rem;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.92rem;
+        }
+
+        .day.anchor-reference {
+            background: #d8b43b;
+            border-color: #ffd86b;
+            color: #1a1403;
+        }
+
+        .day.anchor-reference .day-number,
+        .day.anchor-reference .count-badge {
+            color: #1a1403;
+        }
+
+        .day.anchor-reference .dot {
+            border-color: rgba(26, 20, 3, 0.45);
+        }
+
+        .day.forgiveness-day {
+            background: #2b7a2b;
+            border-color: #56d36b;
+            color: #eaffea;
+        }
+
+        .day.forgiveness-day .day-number,
+        .day.forgiveness-day .count-badge {
+            color: #072a0a;
+        }
+
+
+        .score-points {
+            font-weight: 700;
+            color: var(--accent-2);
+        }
+
+        .score-penalty {
+            margin-right: 8px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .tab {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 8px 14px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            border-color: transparent;
+        }
+
+        .calendar-card {
+            margin-top: 16px;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .calendar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .stats {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .weekdays,
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .weekday {
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .day {
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+            border-radius: 10px;
+            min-height: 72px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .day.empty {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .day-number {
+            font-size: 0.9rem;
+        }
+
+        .day.today .day-number {
+            color: var(--today);
+            font-weight: 700;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid var(--border);
+        }
+
+        .count-badge {
+            align-self: flex-end;
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .day.checked .dot {
+            background: var(--accent-2);
+            border-color: transparent;
+        }
+
+        .day.checked .count-badge {
+            color: var(--accent-2);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            margin-left: auto;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 14px;
+            }
+
+            .day {
+                min-height: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Tracker de Academia do Grupo</h1>
+            <div class="subtitle">Cada integrante tem sua própria aba e marca os dias de treino no calendário.</div>
+
+            <div class="members-bar">
+                <input id="memberNameInput" type="text" placeholder="Nome do integrante" maxlength="28" />
+                <button id="addMemberBtn">Adicionar integrante</button>
+            </div>
+
+            <div id="tabs" class="tabs"></div>
+
+            <div class="card calendar-card">
+                <div class="calendar-header">
+                    <div>
+                        <div id="monthLabel" class="calendar-title"></div>
+                        <div id="monthStats" class="stats"></div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button id="prevMonthBtn" class="secondary">◀ Mês anterior</button>
+                        <button id="nextMonthBtn" class="secondary">Próximo mês ▶</button>
+                        <button id="editScoreBtn" class="secondary">Ajustar pontuação</button>
+                        <button id="forgivenessDayBtn" class="secondary">Dia de perdão</button>
+                    </div>
+                    <button id="removeMemberBtn" class="remove-btn">Remover integrante atual</button>
+                </div>
+
+                <div class="weekdays" id="weekdays"></div>
+                <div class="days-grid" id="daysGrid"></div>
+            </div>
+
+            <div id="scoreboard" class="scoreboard"></div>
+
+            <div class="scoreboard-actions">
+                <button id="copyRankingsBtn" class="secondary">Copiar ranking para a clipboard</button>
+                <span id="copyRankingsStatus" class="muted"></span>
+            </div>
+
+            
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "gym-tracker-group-v1";
+
+        const memberNameInput = document.getElementById("memberNameInput");
+        const addMemberBtn = document.getElementById("addMemberBtn");
+        const removeMemberBtn = document.getElementById("removeMemberBtn");
+        const tabsEl = document.getElementById("tabs");
+        const scoreboardEl = document.getElementById("scoreboard");
+        const monthLabelEl = document.getElementById("monthLabel");
+        const monthStatsEl = document.getElementById("monthStats");
+        const weekdaysEl = document.getElementById("weekdays");
+        const daysGridEl = document.getElementById("daysGrid");
+        const prevMonthBtn = document.getElementById("prevMonthBtn");
+        const nextMonthBtn = document.getElementById("nextMonthBtn");
+        const editScoreBtn = document.getElementById("editScoreBtn");
+        const forgivenessDayBtn = document.getElementById("forgivenessDayBtn");
+        const copyRankingsBtn = document.getElementById("copyRankingsBtn");
+        const copyRankingsStatus = document.getElementById("copyRankingsStatus");
+
+        const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+        weekdays.forEach((label) => {
+            const div = document.createElement("div");
+            div.className = "weekday";
+            div.textContent = label;
+            weekdaysEl.appendChild(div);
+        });
+
+        function formatDateKey(year, month, day) {
+            const mm = String(month + 1).padStart(2, "0");
+            const dd = String(day).padStart(2, "0");
+            return `${year}-${mm}-${dd}`;
+        }
+
+        function generateId() {
+            return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function parseDateKey(dateKey) {
+            const [year, month, day] = dateKey.split("-").map(Number);
+            return new Date(year, month - 1, day, 12, 0, 0, 0);
+        }
+
+        function dateToKey(date) {
+            return formatDateKey(date.getFullYear(), date.getMonth(), date.getDate());
+        }
+
+        function getEasterDate(year) {
+            const a = year % 19;
+            const b = Math.floor(year / 100);
+            const c = year % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month - 1, day, 12, 0, 0, 0);
+        }
+
+        function addDays(date, amount) {
+            const result = new Date(date);
+            result.setDate(result.getDate() + amount);
+            return result;
+        }
+
+        const holidaysCache = {};
+
+        function getHolidaySetForYear(year) {
+            if (holidaysCache[year]) {
+                return holidaysCache[year];
+            }
+
+            const set = new Set();
+            const fixedHolidays = [
+                [0, 1],   // Confraternização universal
+                [3, 21],  // Tiradentes
+                [4, 1],   // Dia do Trabalho
+                [8, 7],   // Independência do Brasil
+                [9, 12],  // Nossa Senhora Aparecida
+                [10, 2],  // Finados
+                [10, 15], // Proclamação da República
+                [11, 25]  // Natal
+            ];
+
+            fixedHolidays.forEach(([month, day]) => {
+                set.add(formatDateKey(year, month, day));
+            });
+
+            const easter = getEasterDate(year);
+            const carnivalMonday = addDays(easter, -48);
+            const carnivalTuesday = addDays(easter, -47);
+            const goodFriday = addDays(easter, -2);
+            const corpusChristi = addDays(easter, 60);
+
+            [carnivalMonday, carnivalTuesday, goodFriday, corpusChristi].forEach((date) => {
+                set.add(dateToKey(date));
+            });
+
+            holidaysCache[year] = set;
+            return set;
+        }
+
+        function isHoliday(date) {
+            return getHolidaySetForYear(date.getFullYear()).has(dateToKey(date));
+        }
+
+        function startOfWeek(date) {
+            const start = new Date(date);
+            const day = start.getDay();
+            start.setDate(start.getDate() - day);
+            start.setHours(12, 0, 0, 0);
+            return start;
+        }
+
+        function getMonthKey(year, month) {
+            return `${year}-${String(month + 1).padStart(2, "0")}`;
+        }
+
+        function getForgivenessDaysForMonth(year, month) {
+            const monthKey = getMonthKey(year, month);
+            const raw = state.monthlyForgivenessDaysByMonth?.[monthKey];
+            if (!Array.isArray(raw)) {
+                return [];
+            }
+
+            return raw
+                .map((n) => Number(n))
+                .filter((n) => Number.isInteger(n) && n >= 1 && n <= 31)
+                .filter((n, index, arr) => arr.indexOf(n) === index)
+                .sort((a, b) => a - b);
+        }
+
+        function isForgivenessDate(date) {
+            const days = getForgivenessDaysForMonth(date.getFullYear(), date.getMonth());
+            return days.includes(date.getDate());
+        }
+
+        function getWorkoutCount(rawValue) {
+            if (rawValue === true) {
+                return 1;
+            }
+
+            if (rawValue === false || rawValue == null) {
+                return 0;
+            }
+
+            const numericValue = Number(rawValue);
+            if (!Number.isFinite(numericValue)) {
+                return 0;
+            }
+
+            return Math.max(0, Math.floor(numericValue));
+        }
+
+        function normalizeWorkoutsByMember(workoutsByMember) {
+            const normalized = {};
+
+            if (!workoutsByMember || typeof workoutsByMember !== "object") {
+                return normalized;
+            }
+
+            Object.keys(workoutsByMember).forEach((memberId) => {
+                const memberMap = workoutsByMember[memberId];
+                if (!memberMap || typeof memberMap !== "object") {
+                    return;
+                }
+
+                normalized[memberId] = {};
+                Object.keys(memberMap).forEach((dateKey) => {
+                    const workoutCount = getWorkoutCount(memberMap[dateKey]);
+                    if (workoutCount > 0) {
+                        normalized[memberId][dateKey] = workoutCount;
+                    }
+                });
+            });
+
+            return normalized;
+        }
+
+        function calculateMemberScore(memberId) {
+            const workoutsMap = state.workoutsByMember[memberId] || {};
+            const trainedKeys = Object.keys(workoutsMap).filter((key) => getWorkoutCount(workoutsMap[key]) > 0);
+            const manualAdjustment = Number(state.manualScoreAdjustmentsByMember?.[memberId] || 0);
+
+            if (!trainedKeys.length) {
+                return {
+                    trainedDays: 0,
+                    basePoints: 0,
+                    weeklyBonuses: 0,
+                    noTrainingPenalties: 0,
+                    recentPenaltyCount: 0,
+                    activePenaltyCount: 0,
+                    currentStreak: 0,
+                    bestStreak: 0,
+                    manualAdjustment,
+                    totalPoints: manualAdjustment
+                };
+            }
+
+            const trainedDates = trainedKeys
+                .map(parseDateKey)
+                .sort((a, b) => a - b);
+
+            const today = new Date();
+            today.setHours(12, 0, 0, 0);
+
+            const trainedSet = new Set(trainedDates.map((date) => dateToKey(date)));
+            const firstTrackedDate = new Date(trainedDates[0]);
+            const firstWeekStart = startOfWeek(firstTrackedDate);
+            const anchorDate = state.penaltyAnchorDateKey ? parseDateKey(state.penaltyAnchorDateKey) : null;
+
+            let weeklyBonuses = 0;
+            let weekCursor = new Date(firstWeekStart);
+            while (weekCursor <= today) {
+                let trainingsInWeek = 0;
+                for (let offset = 0; offset < 7; offset++) {
+                    const day = addDays(weekCursor, offset);
+                    if (day > today) {
+                        continue;
+                    }
+                    const dayKey = dateToKey(day);
+                    trainingsInWeek += getWorkoutCount(workoutsMap[dayKey]);
+                }
+
+                if (trainingsInWeek >= 5) {
+                    weeklyBonuses += 1;
+                }
+
+                weekCursor = addDays(weekCursor, 7);
+            }
+
+            let noTrainingPenalties = 0;
+            const penaltyDates = [];
+            let consecutiveNoTraining = 0;
+            const dayCursor = new Date(firstTrackedDate);
+
+            while (dayCursor <= today) {
+                const dayOfWeek = dayCursor.getDay();
+                const isMonthlyForgiveness = isForgivenessDate(dayCursor);
+                const shouldIgnoreInPenalty = dayOfWeek === 0 || isHoliday(dayCursor) || isMonthlyForgiveness;
+                const trained = trainedSet.has(dateToKey(dayCursor));
+
+                if (shouldIgnoreInPenalty) {
+                    // Domingo/feriado/dia de perdão não contam como falta, mas treino nesses dias
+                    // deve quebrar a sequência de ausência.
+                    if (trained) {
+                        consecutiveNoTraining = 0;
+                    }
+                    dayCursor.setDate(dayCursor.getDate() + 1);
+                    continue;
+                }
+
+                if (trained) {
+                    consecutiveNoTraining = 0;
+                } else {
+                    consecutiveNoTraining += 1;
+                    if (consecutiveNoTraining === 3) {
+                        noTrainingPenalties += 1;
+                        penaltyDates.push(new Date(dayCursor));
+                        consecutiveNoTraining = 0;
+                    }
+                }
+
+                dayCursor.setDate(dayCursor.getDate() + 1);
+            }
+
+            let currentStreak = 0;
+            let bestStreak = 0;
+            const streakCursor = new Date(firstTrackedDate);
+
+            while (streakCursor <= today) {
+                const dayOfWeek = streakCursor.getDay();
+                const isMonthlyForgiveness = isForgivenessDate(streakCursor);
+                const shouldIgnoreInStreak = dayOfWeek === 0 || isHoliday(streakCursor) || isMonthlyForgiveness;
+
+                if (!shouldIgnoreInStreak) {
+                    const trained = trainedSet.has(dateToKey(streakCursor));
+                    if (trained) {
+                        currentStreak += 1;
+                        if (currentStreak > bestStreak) {
+                            bestStreak = currentStreak;
+                        }
+                    } else {
+                        currentStreak = 0;
+                    }
+                }
+
+                streakCursor.setDate(streakCursor.getDate() + 1);
+            }
+
+            const trainedDays = trainedSet.size;
+            const basePoints = trainedKeys.reduce((sum, key) => sum + getWorkoutCount(workoutsMap[key]), 0);
+            const sevenDaysAgo = addDays(today, -6);
+            const recentPenaltyCount = penaltyDates.filter((date) => date >= sevenDaysAgo && date <= today).length;
+            const lastTrainingDate = trainedDates.length ? trainedDates[trainedDates.length - 1] : null;
+            const activePenaltyCount = anchorDate
+                ? penaltyDates.filter((date) => date >= anchorDate).length
+                : (lastTrainingDate
+                    ? penaltyDates.filter((date) => date > lastTrainingDate).length
+                    : recentPenaltyCount);
+            const totalPoints = basePoints + weeklyBonuses - noTrainingPenalties + manualAdjustment;
+
+            return {
+                trainedDays,
+                basePoints,
+                weeklyBonuses,
+                noTrainingPenalties,
+                recentPenaltyCount,
+                activePenaltyCount,
+                currentStreak,
+                bestStreak,
+                manualAdjustment,
+                totalPoints
+            };
+        }
+
+        function getRankingTier(points) {
+            if (points >= 800) {
+                return "Ômega Primordial";
+            }
+
+            if (points >= 300) {
+                return "Atlas Supremo";
+            }
+
+            if (points >= 150) {
+                return "Leviatã";
+            }
+
+            if (points >= 90) {
+                return "Colosso";
+            }
+
+            if (points >= 45) {
+                return "Titã⚔️";
+            }
+
+            if (points >= 20) {
+                return "Vigor💪";
+            }
+
+            return "Não ranqueado";
+        }
+
+        function formatExportPoints(points) {
+            return points < 0 ? `(${points})` : `${points}`;
+        }
+
+        function buildRankingClipboardText() {
+            const ranking = state.members
+                .map((member) => ({
+                    member,
+                    score: calculateMemberScore(member.id)
+                }))
+                .sort((a, b) => b.score.totalPoints - a.score.totalPoints);
+
+            if (!ranking.length) {
+                return "";
+            }
+
+            return ranking
+                .map((entry) => {
+                    const points = entry.score.totalPoints;
+                    const tier = getRankingTier(points);
+                    return `${entry.member.name} - ${formatExportPoints(points)} pontos\n(${tier})`;
+                })
+                .join("\n\n");
+        }
+
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.members)) {
+                        if (!parsed.manualScoreAdjustmentsByMember) {
+                            parsed.manualScoreAdjustmentsByMember = {};
+                        }
+
+                        if (!Object.prototype.hasOwnProperty.call(parsed, "penaltyAnchorDateKey")) {
+                            parsed.penaltyAnchorDateKey = null;
+                        }
+
+                        // ensure per-month forgiveness map exists and migrate legacy formats.
+                        if (!parsed.monthlyForgivenessDaysByMonth || typeof parsed.monthlyForgivenessDaysByMonth !== "object") {
+                            parsed.monthlyForgivenessDaysByMonth = {};
+
+                            const legacyList = Array.isArray(parsed.monthlyForgivenessDays)
+                                ? parsed.monthlyForgivenessDays
+                                : (parsed.monthlyForgivenessDay != null ? [parsed.monthlyForgivenessDay] : []);
+
+                            const normalizedLegacyList = legacyList
+                                .map((n) => Number(n))
+                                .filter((n) => Number.isInteger(n) && n >= 1 && n <= 31)
+                                .filter((n, index, arr) => arr.indexOf(n) === index)
+                                .sort((a, b) => a - b);
+
+                            if (normalizedLegacyList.length) {
+                                const migrationYear = Number.isInteger(Number(parsed.viewYear)) ? Number(parsed.viewYear) : new Date().getFullYear();
+                                const migrationMonth = Number.isInteger(Number(parsed.viewMonth)) ? Number(parsed.viewMonth) : new Date().getMonth();
+                                const migrationMonthKey = getMonthKey(migrationYear, migrationMonth);
+                                parsed.monthlyForgivenessDaysByMonth[migrationMonthKey] = normalizedLegacyList;
+                            }
+                        }
+
+                        parsed.workoutsByMember = normalizeWorkoutsByMember(parsed.workoutsByMember);
+                        return parsed;
+                    }
+                } catch (_) {}
+            }
+
+            const now = new Date();
+            const firstMemberId = generateId();
+            return {
+                members: [{ id: firstMemberId, name: "Integrante 1" }],
+                activeMemberId: firstMemberId,
+                workoutsByMember: {},
+                manualScoreAdjustmentsByMember: {},
+                    penaltyAnchorDateKey: null,
+                    monthlyForgivenessDaysByMonth: {},
+                viewYear: now.getFullYear(),
+                viewMonth: now.getMonth()
+            };
+        }
+
+        let state = loadState();
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function getActiveMember() {
+            return state.members.find((m) => m.id === state.activeMemberId) || null;
+        }
+
+        function ensureActiveMember() {
+            if (!getActiveMember()) {
+                state.activeMemberId = state.members[0] ? state.members[0].id : null;
+            }
+        }
+
+        function renderTabs() {
+            tabsEl.innerHTML = "";
+            state.members.forEach((member) => {
+                const score = calculateMemberScore(member.id);
+                const tab = document.createElement("button");
+                tab.className = `tab${member.id === state.activeMemberId ? " active" : ""}`;
+                tab.textContent = `${member.name} (${score.totalPoints} pts)`;
+                tab.addEventListener("click", () => {
+                    state.activeMemberId = member.id;
+                    saveState();
+                    render();
+                });
+                tabsEl.appendChild(tab);
+            });
+        }
+
+        function renderScoreboard() {
+            scoreboardEl.innerHTML = "";
+
+            const ranking = state.members
+                .map((member) => ({
+                    member,
+                    score: calculateMemberScore(member.id)
+                }))
+                .sort((a, b) => b.score.totalPoints - a.score.totalPoints);
+
+            ranking.forEach((entry, index) => {
+                const row = document.createElement("div");
+                row.className = "score-item";
+
+                const left = document.createElement("div");
+                left.textContent = `${index + 1}º ${entry.member.name}`;
+
+                const right = document.createElement("div");
+                right.className = "score-points";
+
+                if (entry.score.activePenaltyCount > 0) {
+                    const penaltyCounter = document.createElement("span");
+                    penaltyCounter.className = "score-penalty";
+                    penaltyCounter.textContent = `-${entry.score.activePenaltyCount}`;
+                    right.appendChild(penaltyCounter);
+                }
+
+                const pointsText = document.createElement("span");
+                pointsText.textContent = `${entry.score.totalPoints} pts`;
+                right.appendChild(pointsText);
+
+                row.appendChild(left);
+                row.appendChild(right);
+                scoreboardEl.appendChild(row);
+            });
+
+            if (copyRankingsStatus) {
+                copyRankingsStatus.textContent = ranking.length ? `${ranking.length} integrante(s) prontos para copiar.` : "";
+            }
+        }
+
+        function getMonthName(year, month) {
+            const date = new Date(year, month, 1);
+            return date.toLocaleDateString("pt-BR", {
+                month: "long",
+                year: "numeric"
+            });
+        }
+
+        function renderCalendar() {
+            const activeMember = getActiveMember();
+            daysGridEl.innerHTML = "";
+
+            if (!activeMember) {
+                monthLabelEl.textContent = "Nenhum integrante";
+                monthStatsEl.innerHTML = '<span class="muted">Adicione um integrante para começar.</span>';
+                removeMemberBtn.disabled = true;
+                return;
+            }
+
+            removeMemberBtn.disabled = state.members.length <= 1;
+
+            const year = state.viewYear;
+            const month = state.viewMonth;
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+
+            const workoutsMap = state.workoutsByMember[activeMember.id] || {};
+            const memberScore = calculateMemberScore(activeMember.id);
+
+            monthLabelEl.textContent = `${activeMember.name} — ${getMonthName(year, month)}`;
+
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+            const monthKeys = Object.keys(workoutsMap).filter((key) => key.startsWith(monthPrefix));
+            const trainedDaysInMonth = monthKeys.filter((key) => getWorkoutCount(workoutsMap[key]) > 0).length;
+            const trainingsInMonth = monthKeys.reduce((sum, key) => sum + getWorkoutCount(workoutsMap[key]), 0);
+            const anchorLabel = state.penaltyAnchorDateKey
+                ? parseDateKey(state.penaltyAnchorDateKey).toLocaleDateString("pt-BR")
+                : "nenhum";
+            const forgivenessDaysOfCurrentMonth = getForgivenessDaysForMonth(year, month);
+            const forgivenessLabel = forgivenessDaysOfCurrentMonth.length ? forgivenessDaysOfCurrentMonth.join(", ") : "nenhum";
+            monthStatsEl.textContent = `Treinos no mês: ${trainingsInMonth} | Dias treinados no mês: ${trainedDaysInMonth} | Base: ${memberScore.basePoints} | Bônus semanais: ${memberScore.weeklyBonuses} | Penalidades: -${memberScore.noTrainingPenalties} | Streak atual: ${memberScore.currentStreak} | Melhor streak: ${memberScore.bestStreak} | Dia-base: ${anchorLabel} | Ajuste manual: ${memberScore.manualAdjustment >= 0 ? "+" : ""}${memberScore.manualAdjustment} | Pontuação total: ${memberScore.totalPoints} | Dia(s) de perdão no mês: ${forgivenessLabel}`;
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                const empty = document.createElement("div");
+                empty.className = "day empty";
+                daysGridEl.appendChild(empty);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const key = formatDateKey(year, month, day);
+                const workoutCount = getWorkoutCount(workoutsMap[key]);
+                const checked = workoutCount > 0;
+                const isAnchorDay = state.penaltyAnchorDateKey === key;
+                const isForgivenessDay = forgivenessDaysOfCurrentMonth.includes(day);
+
+                const dayBtn = document.createElement("button");
+                dayBtn.className = `day${checked ? " checked" : ""}`;
+                if (isAnchorDay) {
+                    dayBtn.classList.add("anchor-reference");
+                }
+
+                if (isForgivenessDay) {
+                    dayBtn.classList.add("forgiveness-day");
+                }
+
+                const isToday = year === today.getFullYear() && month === today.getMonth() && day === today.getDate();
+                if (isToday) {
+                    dayBtn.classList.add("today");
+                }
+
+                const dayNumber = document.createElement("div");
+                dayNumber.className = "day-number";
+                dayNumber.textContent = String(day);
+
+                const dot = document.createElement("div");
+                dot.className = "dot";
+
+                const countBadge = document.createElement("div");
+                countBadge.className = "count-badge";
+                countBadge.textContent = checked ? `${workoutCount}x` : "";
+
+                dayBtn.title = "Clique para adicionar treino (+1). Clique direito para remover treino (-1). Clique no scroll para marcar dia-base.";
+
+                dayBtn.appendChild(dayNumber);
+                dayBtn.appendChild(dot);
+                dayBtn.appendChild(countBadge);
+
+                dayBtn.addEventListener("click", () => {
+                    if (!state.workoutsByMember[activeMember.id]) {
+                        state.workoutsByMember[activeMember.id] = {};
+                    }
+
+                    const memberMap = state.workoutsByMember[activeMember.id];
+                    const currentCount = getWorkoutCount(memberMap[key]);
+                    const nextCount = currentCount + 1;
+
+                    if (nextCount <= 0) {
+                        delete memberMap[key];
+                    } else {
+                        memberMap[key] = nextCount;
+                    }
+
+                    saveState();
+                    render();
+                });
+
+                dayBtn.addEventListener("contextmenu", (event) => {
+                    event.preventDefault();
+
+                    if (!state.workoutsByMember[activeMember.id]) {
+                        state.workoutsByMember[activeMember.id] = {};
+                    }
+
+                    const memberMap = state.workoutsByMember[activeMember.id];
+                    const currentCount = getWorkoutCount(memberMap[key]);
+                    const nextCount = currentCount - 1;
+
+                    if (nextCount <= 0) {
+                        delete memberMap[key];
+                    } else {
+                        memberMap[key] = nextCount;
+                    }
+
+                    saveState();
+                    render();
+                });
+
+                dayBtn.addEventListener("mousedown", (event) => {
+                    if (event.button !== 1) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    state.penaltyAnchorDateKey = state.penaltyAnchorDateKey === key ? null : key;
+                    saveState();
+                    render();
+                });
+
+
+                daysGridEl.appendChild(dayBtn);
+            }
+        }
+
+        function render() {
+            ensureActiveMember();
+            renderTabs();
+            renderScoreboard();
+            renderCalendar();
+        }
+
+        addMemberBtn.addEventListener("click", () => {
+            const name = memberNameInput.value.trim();
+            if (!name) {
+                memberNameInput.focus();
+                return;
+            }
+
+            const id = generateId();
+            state.members.push({ id, name });
+            state.activeMemberId = id;
+            memberNameInput.value = "";
+            saveState();
+            render();
+        });
+
+        memberNameInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                addMemberBtn.click();
+            }
+        });
+
+        removeMemberBtn.addEventListener("click", () => {
+            const activeMember = getActiveMember();
+            if (!activeMember || state.members.length <= 1) {
+                return;
+            }
+
+            const confirmDelete = window.confirm(`Remover ${activeMember.name} do tracker?`);
+            if (!confirmDelete) {
+                return;
+            }
+
+            state.members = state.members.filter((m) => m.id !== activeMember.id);
+            delete state.workoutsByMember[activeMember.id];
+            delete state.manualScoreAdjustmentsByMember[activeMember.id];
+            ensureActiveMember();
+            saveState();
+            render();
+        });
+
+        editScoreBtn.addEventListener("click", () => {
+            const activeMember = getActiveMember();
+            if (!activeMember) {
+                return;
+            }
+
+            const currentValue = Number(state.manualScoreAdjustmentsByMember?.[activeMember.id] || 0);
+            const input = window.prompt(
+                `Ajuste manual de pontuação para ${activeMember.name}.\nUse número inteiro (pode ser negativo).`,
+                String(currentValue)
+            );
+
+            if (input === null) {
+                return;
+            }
+
+            const parsed = Number(input.trim());
+            if (!Number.isInteger(parsed)) {
+                window.alert("Digite um número inteiro válido.");
+                return;
+            }
+
+            if (!state.manualScoreAdjustmentsByMember) {
+                state.manualScoreAdjustmentsByMember = {};
+            }
+
+            state.manualScoreAdjustmentsByMember[activeMember.id] = parsed;
+            saveState();
+            render();
+        });
+
+        forgivenessDayBtn.addEventListener("click", () => {
+            const monthKey = getMonthKey(state.viewYear, state.viewMonth);
+            const currentDays = getForgivenessDaysForMonth(state.viewYear, state.viewMonth);
+            const current = currentDays.join(",");
+            const input = window.prompt(
+                `Dias de perdão para ${getMonthName(state.viewYear, state.viewMonth)} (ex: 13,15,31). Deixe vazio para remover.`,
+                current
+            );
+
+            if (input === null) {
+                return;
+            }
+
+            const trimmed = input.trim();
+            if (trimmed === "") {
+                if (!state.monthlyForgivenessDaysByMonth) {
+                    state.monthlyForgivenessDaysByMonth = {};
+                }
+                delete state.monthlyForgivenessDaysByMonth[monthKey];
+            } else {
+                const parts = trimmed.split(",").map((s) => s.trim()).filter(Boolean);
+                const nums = [];
+                for (const p of parts) {
+                    const n = Number(p);
+                    if (!Number.isInteger(n) || n < 1 || n > 31) {
+                        window.alert("Digite apenas dias válidos entre 1 e 31, separados por vírgula.");
+                        return;
+                    }
+                    if (!nums.includes(n)) nums.push(n);
+                }
+                nums.sort((a, b) => a - b);
+                if (!state.monthlyForgivenessDaysByMonth) {
+                    state.monthlyForgivenessDaysByMonth = {};
+                }
+                state.monthlyForgivenessDaysByMonth[monthKey] = nums;
+            }
+
+            saveState();
+            render();
+        });
+
+        prevMonthBtn.addEventListener("click", () => {
+            if (state.viewMonth === 0) {
+                state.viewMonth = 11;
+                state.viewYear -= 1;
+            } else {
+                state.viewMonth -= 1;
+            }
+            saveState();
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener("click", () => {
+            if (state.viewMonth === 11) {
+                state.viewMonth = 0;
+                state.viewYear += 1;
+            } else {
+                state.viewMonth += 1;
+            }
+            saveState();
+            renderCalendar();
+        });
+
+        copyRankingsBtn.addEventListener("click", async () => {
+            const text = buildRankingClipboardText();
+            if (!text) {
+                if (copyRankingsStatus) {
+                    copyRankingsStatus.textContent = "Nenhum integrante para copiar.";
+                }
+                return;
+            }
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const tempTextArea = document.createElement("textarea");
+                    tempTextArea.value = text;
+                    tempTextArea.setAttribute("readonly", "true");
+                    tempTextArea.style.position = "absolute";
+                    tempTextArea.style.left = "-9999px";
+                    document.body.appendChild(tempTextArea);
+                    tempTextArea.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(tempTextArea);
+                }
+
+                if (copyRankingsStatus) {
+                    copyRankingsStatus.textContent = "Ranking copiado para a clipboard.";
+                }
+            } catch (error) {
+                if (copyRankingsStatus) {
+                    copyRankingsStatus.textContent = "Não foi possível copiar automaticamente.";
+                }
+            }
+        });
+
+        render();
+    </script>
+</body>
+</html>
